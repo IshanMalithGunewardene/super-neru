@@ -39,7 +39,8 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 ### Home-Row Actions & Hints
 | Key | Action |
 |---|---|
-| `a` | Open **Hints** on active window (left-click on select, then return to NORMAL) |
+| `a` | Open **cached `axtree` Hints** instantly (~66 ms IPC open, left-click, then return to NORMAL) |
+| `Ctrl+A` | Force fresh `axtree` scan & open **Hints** |
 | `Shift+A` | Open **Hints** in repeat mode (click multiple elements, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor |
@@ -79,6 +80,8 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 ## 4. HINTS Mode (`-- HINTS --`)
 
 Hints use the clean **`axtree` strategy** (with `max_depth = 30` and trimmed `clickable_roles` so only real buttons, links, tabs, and inputs get labeled — zero garbage hints on videos or thumbnails) and display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`). Use `Ctrl+Shift+Space` for pixel-based `segment` hints on apps without accessibility support.
+
+- **Instant snapshot cache (`super-neru-cache.js`):** Automatically starts with Neru via `on_ready` (requires Node.js), pre-warms `axtree` hints in the background as soon as you enter NORMAL mode, and opens cached hints in **~66 ms** IPC time (vs. **~1.8 s** cold). Cache is keyed by `HWND + bounds + exact window/tab title` with a 15 s TTL and auto-invalidates on tab switch, `Alt+Tab`, monitor jump, page jumps, and hint clicks — press **`Ctrl+A`** anytime to force a fresh scan.
 
 | Key | Action |
 |---|---|

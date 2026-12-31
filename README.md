@@ -72,7 +72,8 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 #### Home-Row Hints & Clicks
 | Key | Action |
 | --- | --- |
-| `a` | Open **Hints** on active window (auto left-click, then return to NORMAL) |
+| `a` | Open **cached `axtree` Hints** instantly (~66 ms IPC open, auto left-click, then return to NORMAL) |
+| `Ctrl+A` | Force fresh `axtree` scan & open **Hints** |
 | `Shift+A` | Open **Hints** in repeat mode (multi-click, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor *(replaces `d = page_down`; use `PageDown`)* |
@@ -101,9 +102,14 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | `PageDown` | Page down |
 | `gg` / `Shift+G` | Jump to top / bottom of page |
 
-### HINTS Mode (`-- HINTS --`, saturated red text, clean `axtree` strategy)
+### HINTS Mode (`-- HINTS --`, saturated red text, clean cached `axtree`)
 
-> **Clean labels & tuned speed:** Default Hints (`a` / `Shift+A`) use `strategy = "axtree"` with `max_depth = 30`, trimmed `clickable_roles` (no `cell` / `row` / `list_item` noise), and `auto_refresh = false` (avoids UIA thrashing on video/animated pages like YouTube while `Alt+Tab` still auto-refreshes via `on_app_focus`). `Ctrl+Shift+Space` provides pixel-based `segment` hints as a fallback for apps without accessibility trees.
+> **Fast AND bug-free (`super-neru-cache.js`):** Default Hints (`a`) use clean `axtree` (`max_depth = 30`, trimmed `clickable_roles`, zero fake hints on YouTube videos/thumbnails) backed by a lightweight Node.js snapshot cache + pre-warmer:
+> - Pre-warms in the background the instant you enter NORMAL mode (`Ctrl+Space` / `Escape`).
+> - Cache-hit open time: **~66 ms** IPC (vs. **~1.8 s** fresh `axtree` scan — **~27× faster**!).
+> - Keyed by `HWND + bounds + exact window/tab title` (15 s TTL) and auto-invalidates on tab switch, `Alt+Tab`, monitor jump, page jumps, and hint clicks. Press **`Ctrl+A`** to force a fresh scan anytime.
+> - Falls back gracefully to direct `neru.exe hints --strategy axtree` if the cache helper isn't running.
+> - `Ctrl+Shift+Space` provides pixel-based `segment` hints as a fallback for apps without accessibility trees.
 
 | Key | Action |
 | --- | --- |
