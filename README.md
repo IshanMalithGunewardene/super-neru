@@ -72,8 +72,8 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 #### Home-Row Hints & Clicks
 | Key | Action |
 | --- | --- |
-| `a` | Open **cached `axtree` Hints** instantly (~66 ms IPC open, auto left-click, then return to NORMAL) |
-| `Ctrl+A` | Force fresh `axtree` scan & open **Hints** |
+| `a` | First press in a program: live `axtree` repeat hints (like `Shift+A`) + auto-cache. Next press: instant cached hints (~50 ms IPC open) |
+| `Ctrl+A` | Force fresh live `axtree` repeat scan & update cache for this program |
 | `Shift+A` | Open **Hints** in repeat mode (multi-click, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor *(replaces `d = page_down`; use `PageDown`)* |
@@ -104,11 +104,11 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 
 ### HINTS Mode (`-- HINTS --`, saturated red text, clean cached `axtree`)
 
-> **Fast AND bug-free (`super-neru-cache.js`):** Default Hints (`a`) use clean `axtree` (`max_depth = 30`, trimmed `clickable_roles`, zero fake hints on YouTube videos/thumbnails) backed by a lightweight Node.js snapshot cache + pre-warmer:
-> - Pre-warms in the background the instant you enter NORMAL mode (`Ctrl+Space` / `Escape`).
-> - Cache-hit open time: **~66 ms** IPC (vs. **~1.8 s** fresh `axtree` scan — **~27× faster**!).
-> - Keyed by `HWND + bounds + exact window/tab title` (15 s TTL) and auto-invalidates on tab switch, `Alt+Tab`, monitor jump, page jumps, and hint clicks. Press **`Ctrl+A`** to force a fresh scan anytime.
-> - Falls back gracefully to direct `neru.exe hints --strategy axtree` if the cache helper isn't running.
+> **Per-program snapshot cache (`super-neru-cache.js`):** Clean `axtree` (`max_depth = 30`, trimmed `clickable_roles`, zero fake hints on YouTube videos/thumbnails) with zero background polling:
+> - **1st press of `a` in a program/window:** runs live `axtree` repeat hints (same as `Shift+A`) and automatically captures the warmed snapshot for that program/window.
+> - **Next press of `a` in that program/window:** opens the cached snapshot instantly (**~50 ms** IPC vs. **~1.8 s** live scan).
+> - Keeps up to **64 snapshots** keyed by `HWND + bounds + exact window/tab title` (`10 min` TTL) — switching between programs keeps each program's cache intact.
+> - Auto-invalidates on page jumps (`Shift+N/P`, `u`, `PageUp`, `PageDown`, `gg`, `Shift+G`) and screen changes. Press **`Ctrl+A`** to force a fresh live repeat scan and update the cache anytime.
 > - `Ctrl+Shift+Space` provides pixel-based `segment` hints as a fallback for apps without accessibility trees.
 
 | Key | Action |

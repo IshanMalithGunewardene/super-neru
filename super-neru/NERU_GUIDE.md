@@ -39,8 +39,8 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 ### Home-Row Actions & Hints
 | Key | Action |
 |---|---|
-| `a` | Open **cached `axtree` Hints** instantly (~66 ms IPC open, left-click, then return to NORMAL) |
-| `Ctrl+A` | Force fresh `axtree` scan & open **Hints** |
+| `a` | First press in a program: live `axtree` repeat hints (same as `Shift+A`) + auto-cache. Next press: instant cached hints (~50 ms IPC open) |
+| `Ctrl+A` | Force fresh live `axtree` repeat scan & update cache for this program |
 | `Shift+A` | Open **Hints** in repeat mode (click multiple elements, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor |
@@ -81,7 +81,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 
 Hints use the clean **`axtree` strategy** (with `max_depth = 30` and trimmed `clickable_roles` so only real buttons, links, tabs, and inputs get labeled — zero garbage hints on videos or thumbnails) and display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`). Use `Ctrl+Shift+Space` for pixel-based `segment` hints on apps without accessibility support.
 
-- **Instant snapshot cache (`super-neru-cache.js`):** Automatically starts with Neru via `on_ready` (requires Node.js), pre-warms `axtree` hints in the background as soon as you enter NORMAL mode, and opens cached hints in **~66 ms** IPC time (vs. **~1.8 s** cold). Cache is keyed by `HWND + bounds + exact window/tab title` with a 15 s TTL and auto-invalidates on tab switch, `Alt+Tab`, monitor jump, page jumps, and hint clicks — press **`Ctrl+A`** anytime to force a fresh scan.
+- **Per-program snapshot cache (`super-neru-cache.js`):** Zero background polling or pre-warming. The **first** time you press **`a`** in a program/window, it runs live `axtree` repeat hints (same as `Shift+A`) and captures the warmed snapshot right after hints open. Every **subsequent** press of **`a`** in that program/window opens those cached hints in **~50 ms** IPC time (vs. **~1.8 s** cold). Holds up to 64 snapshots keyed by `HWND + bounds + exact window/tab title` (10 min TTL). Press **`Ctrl+A`** anytime to force a fresh live repeat scan and update the cache.
 
 | Key | Action |
 |---|---|

@@ -2,14 +2,24 @@
 /**
  * super-neru-cache.js
  *
- * Lightweight, zero-dependency background snapshot cache & pre-warmer for Neru.
- * Gives instant (<100ms) clean `axtree` hints on Windows without pixel noise.
+ * Per-program `axtree` snapshot cache for Neru (zero dependencies, zero background polling).
+ *
+ * Flow:
+ *   - First press of `a` in a program/window (cache miss):
+ *       1. Immediately opens live `axtree` repeat hints (`hints --strategy axtree --action left_click --repeat`),
+ *          the same as `Shift+A`.
+ *       2. Captures the warmed `axtree` snapshot via `query-hints` right after hints open and caches it
+ *          for that program/window.
+ *   - Next press of `a` in the same program/window (cache hit):
+ *       Opens the cached snapshot instantly (~50ms IPC) via `hints --action left_click --targets <json>`.
+ *   - Press `Ctrl+A` anytime to force a fresh live repeat scan and overwrite the cache.
+ *   - Automatically returns to NORMAL (scroll) mode after exiting hints.
  *
  * Usage:
  *   node super-neru-cache.js             Start background daemon
- *   node super-neru-cache.js show        Open cached hints (or scan on miss)
- *   node super-neru-cache.js refresh     Force fresh axtree scan & open hints
- *   node super-neru-cache.js invalidate  Mark current window stale & schedule re-warm
+ *   node super-neru-cache.js show        Open cached hints, or live repeat + capture on miss
+ *   node super-neru-cache.js refresh     Force live repeat scan + update cache
+ *   node super-neru-cache.js invalidate  Drop cached snapshot for the active program/window
  *   node super-neru-cache.js status      Print cache stats as JSON
  *   node super-neru-cache.js stop        Stop running daemon
  */
@@ -25,11 +35,9 @@ const BASE_DIR = __dirname;
 const NERU_EXE = path.join(BASE_DIR, "bin", "neru.exe");
 const CONTROL_PIPE = "\\\\.\\pipe\\super-neru-cache";
 const PROTOCOL = 2;
-const CACHE_TTL_MS = 15_000;
-const MAX_CACHE_ENTRIES = 16;
-const SCROLL_REWARM_DELAY_MS = 450;
-const CLICK_REWARM_DELAY_MS = 700;
-const APP_FOCUS_REWARM_DELAY_MS = 180;
+const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes per program/window snapshot
+const MAX_CACHE_ENTRIES = 64;
+const APP_FOCUS_REFRESH_DELAY_MS = 180;
 
 // ---------------------------------------------------------------------------
 // Helpers: talk to our own control pipe (client mode)
@@ -85,10 +93,14 @@ function spawnDaemonDetached() {
 function fallbackDirectHints() {
   if (!fs.existsSync(NERU_EXE)) return;
   try {
-    execFileSync(NERU_EXE, ["hints", "--strategy", "axtree", "--action", "left_click"], {
-      windowsHide: true,
-      timeout: 8000,
-    });
+    execFileSync(
+      NERU_EXE,
+      ["hints", "--strategy", "axtree", "--action", "left_click", "--repeat"],
+      {
+        windowsHide: true,
+        timeout: 8000,
+      }
+    );
   } catch {
     // Ignore errors during fallback
   }
@@ -96,7 +108,7 @@ function fallbackDirectHints() {
 
 async function runClient(cmd) {
   try {
-    const res = await sendControl(cmd, cmd === "show" || cmd === "refresh" ? 6000 : 1500);
+    const res = await sendControl(cmd, cmd === "show" || cmd === "refresh" ? 8000 : 1500);
     if (cmd === "status") {
       console.log(JSON.stringify(res, null, 2));
     }
@@ -110,7 +122,7 @@ async function runClient(cmd) {
     if (cmd === "stop" || cmd === "invalidate") {
       return;
     }
-    // Daemon isn't running yet: launch it for next time and fall back cleanly
+    // Daemon isn't running yet: launch it for next time and run live repeat hints
     spawnDaemonDetached();
     if (cmd === "show" || cmd === "refresh") {
       fallbackDirectHints();
@@ -280,23 +292,23 @@ async function startDaemon() {
 
   let neruPipe = discoverNeruPipe();
   const winProbe = createWindowProbe();
-  // Warm up Win32 probe once in the background
+  // Warm up Win32 probe once on startup
   winProbe.getKey().catch(() => {});
 
   const cache = new Map(); // windowKey -> { payload, ts, count }
-  const inflight = new Map(); // windowKey -> Promise<entry|null>
+  const capturing = new Set(); // windowKeys currently being snapshotted
   const stats = {
     hits: 0,
     misses: 0,
-    prewarms: 0,
-    lastScanMs: 0,
+    captures: 0,
+    lastLiveMs: 0,
+    lastCaptureMs: 0,
     lastOpenMs: 0,
     lastKey: "",
     currentMode: "idle",
   };
 
   let returnToScrollAfterHints = false;
-  let rewarmTimer = null;
   let watchSocket = null;
   let stopping = false;
 
@@ -311,24 +323,9 @@ async function startDaemon() {
     return entry && Date.now() - entry.ts < CACHE_TTL_MS;
   }
 
-  function scheduleRewarm(delayMs) {
-    if (rewarmTimer) clearTimeout(rewarmTimer);
-    rewarmTimer = setTimeout(async () => {
-      rewarmTimer = null;
-      if (stopping) return;
-      if (stats.currentMode !== "scroll") return;
-      try {
-        await scanCurrentWindow(true);
-      } catch {
-        // Best-effort pre-warm
-      }
-    }, delayMs);
-  }
-
   async function resolveKey() {
     const key = await winProbe.getKey();
     if (key) return key;
-    // Fallback if Win32 probe isn't ready yet
     try {
       const [appRes, winRes] = await Promise.all([
         neruCall(neruPipe, "query-app", [], 1500),
@@ -343,45 +340,41 @@ async function startDaemon() {
     }
   }
 
-  async function scanCurrentWindow(isPrewarm = false) {
-    const key = await resolveKey();
-    if (!key) return null;
-    if (inflight.has(key)) return inflight.get(key);
-
-    const p = (async () => {
+  async function captureSnapshotForKey(key) {
+    if (!key || capturing.has(key)) return null;
+    capturing.add(key);
+    try {
       const t0 = Date.now();
       const res = await neruCall(neruPipe, "query-hints", ["--strategy", "axtree"], 8000);
-      stats.lastScanMs = Date.now() - t0;
-      if (!res || !res.success || !res.data || !Array.isArray(res.data.hints)) {
+      stats.lastCaptureMs = Date.now() - t0;
+      if (!res || !res.success || !res.data || !Array.isArray(res.data.hints) || res.data.hints.length === 0) {
         return null;
       }
-      // Verify the user didn't switch windows mid-scan
+      // Make sure user didn't switch windows mid-capture
       const keyAfter = await resolveKey();
-      const targetKey = keyAfter || key;
+      if (keyAfter && keyAfter !== key) {
+        return null;
+      }
       const entry = {
-        key: targetKey,
+        key,
         payload: JSON.stringify(res.data),
         count: res.data.hints.length,
         ts: Date.now(),
       };
-      // Only store if still on the same window we scanned
-      if (!keyAfter || keyAfter === key) {
-        cache.delete(key);
-        cache.set(key, entry);
-        pruneCache();
-        stats.lastKey = key;
-        if (isPrewarm) stats.prewarms++;
-      }
+      cache.delete(key);
+      cache.set(key, entry);
+      pruneCache();
+      stats.lastKey = key;
+      stats.captures++;
       return entry;
-    })().finally(() => {
-      inflight.delete(key);
-    });
-
-    inflight.set(key, p);
-    return p;
+    } catch {
+      return null;
+    } finally {
+      capturing.delete(key);
+    }
   }
 
-  async function openHintsWithPayload(payload) {
+  async function openCachedHints(payload) {
     const t0 = Date.now();
     const res = await neruCall(
       neruPipe,
@@ -392,50 +385,69 @@ async function startDaemon() {
     stats.lastOpenMs = Date.now() - t0;
     if (res && res.success) {
       returnToScrollAfterHints = true;
+      stats.currentMode = "hints";
       return true;
     }
     return false;
   }
 
+  async function openLiveRepeatAndCapture(key) {
+    // 1. First press behavior: same as Shift+A (live axtree repeat hints)
+    const t0 = Date.now();
+    const res = await neruCall(
+      neruPipe,
+      "hints",
+      ["--strategy", "axtree", "--action", "left_click", "--repeat"],
+      8000
+    );
+    stats.lastLiveMs = Date.now() - t0;
+    if (!res || !res.success) {
+      return { ok: false, error: res && res.message };
+    }
+    returnToScrollAfterHints = true;
+    stats.currentMode = "hints";
+
+    // 2. Capture warmed axtree snapshot in the background right away for the next `a` press
+    const targetKey = key || (await resolveKey());
+    if (targetKey) {
+      setTimeout(() => {
+        captureSnapshotForKey(targetKey).catch(() => {});
+      }, 20);
+    }
+    return { ok: true, mode: "live_repeat", ms: stats.lastLiveMs };
+  }
+
   async function handleShow(forceRefresh = false) {
     const key = await resolveKey();
-    let entry = null;
 
     if (!forceRefresh && key) {
       const cached = cache.get(key);
       if (isFresh(cached)) {
-        entry = cached;
-        stats.hits++;
-      } else if (inflight.has(key)) {
-        entry = await inflight.get(key);
-        if (entry) stats.hits++;
+        const ok = await openCachedHints(cached.payload);
+        if (ok) {
+          stats.hits++;
+          // Refresh LRU position
+          cache.delete(key);
+          cache.set(key, cached);
+          stats.lastKey = key;
+          return { ok: true, hit: true, ms: stats.lastOpenMs, count: cached.count };
+        }
+        cache.delete(key);
       }
     }
 
-    if (!entry) {
-      stats.misses++;
-      entry = await scanCurrentWindow(false);
-    }
-
-    if (entry && entry.count > 0) {
-      const ok = await openHintsWithPayload(entry.payload);
-      if (ok) return { ok: true, hit: !forceRefresh && isFresh(entry), ms: stats.lastOpenMs, count: entry.count };
-    }
-
-    // Fallback: native axtree scan
-    await neruCall(neruPipe, "hints", ["--strategy", "axtree", "--action", "left_click"], 8000);
-    returnToScrollAfterHints = true;
-    return { ok: true, fallback: true };
+    // Cache miss or forced refresh: run live Shift+A repeat hints & capture snapshot
+    stats.misses++;
+    return openLiveRepeatAndCapture(key);
   }
 
   async function handleInvalidate() {
     const key = await resolveKey();
     if (key) cache.delete(key);
-    scheduleRewarm(SCROLL_REWARM_DELAY_MS);
     return { ok: true };
   }
 
-  // Subscribe to Neru watch stream for auto pre-warming & return-to-NORMAL
+  // Subscribe to Neru watch stream (mode return + Alt+Tab refresh + quit cleanup)
   function connectWatch() {
     if (stopping) return;
     let buf = "";
@@ -444,7 +456,7 @@ async function startDaemon() {
       watchSocket.write(
         JSON.stringify({
           action: "watch",
-          args: ["--event", "mode_enter,mode_exit,app_focus,screen_change,monitor_move,quit"],
+          args: ["--event", "mode_enter,mode_exit,app_focus,screen_change,quit"],
           protocol: PROTOCOL,
         }) + "\n"
       );
@@ -471,56 +483,34 @@ async function startDaemon() {
           stats.currentMode = msg.status.mode || "idle";
         } else if (msg.event === "mode_enter") {
           stats.currentMode = msg.mode || stats.currentMode;
-          if (msg.mode === "scroll") {
-            // Pre-warm immediately when entering NORMAL mode!
-            scheduleRewarm(30);
-          }
         } else if (msg.event === "mode_exit") {
+          if (msg.reason !== "switched") {
+            stats.currentMode = "idle";
+          }
           if (msg.mode === "hints" && returnToScrollAfterHints && msg.reason !== "switched") {
             returnToScrollAfterHints = false;
-            // After selecting a hint, invalidate so newly loaded UI gets scanned
-            if (msg.reason === "selected" || msg.action) {
-              resolveKey().then((k) => {
-                if (k) cache.delete(k);
-              });
-            }
-            // Return cleanly to NORMAL (scroll) mode
             neruCall(neruPipe, "scroll", [], 2000)
               .then(() => {
                 stats.currentMode = "scroll";
-                scheduleRewarm(msg.reason === "selected" ? CLICK_REWARM_DELAY_MS : 200);
               })
               .catch(() => {});
           }
         } else if (msg.event === "app_focus") {
           if (stats.currentMode === "hints" && returnToScrollAfterHints) {
-            // Refresh hints for newly focused app after Alt+Tab
+            // If user Alt+Tabs while in hints, open cached snapshot (or live repeat + capture) for the new app
             setTimeout(async () => {
               if (stopping || stats.currentMode !== "hints" || !returnToScrollAfterHints) return;
               try {
-                const fresh = await scanCurrentWindow(false);
-                if (fresh && fresh.count > 0 && stats.currentMode === "hints") {
-                  await openHintsWithPayload(fresh.payload);
-                }
+                await handleShow(false);
               } catch {
                 // Ignore
               }
-            }, APP_FOCUS_REWARM_DELAY_MS);
-          } else if (stats.currentMode === "scroll") {
-            scheduleRewarm(APP_FOCUS_REWARM_DELAY_MS);
+            }, APP_FOCUS_REFRESH_DELAY_MS);
           }
         } else if (msg.event === "screen_change") {
           cache.clear();
-          if (stats.currentMode === "scroll") {
-            scheduleRewarm(APP_FOCUS_REWARM_DELAY_MS);
-          }
-        } else if (msg.event === "monitor_move") {
-          if (stats.currentMode === "scroll") {
-            scheduleRewarm(APP_FOCUS_REWARM_DELAY_MS);
-          }
         } else if (msg.event === "quit") {
           stopping = true;
-          if (rewarmTimer) clearTimeout(rewarmTimer);
           winProbe.close();
           server.close();
           process.exit(0);
@@ -530,7 +520,6 @@ async function startDaemon() {
 
     watchSocket.on("close", () => {
       if (stopping) return;
-      // Re-discover Neru pipe and reconnect (e.g., if Neru restarted)
       setTimeout(() => {
         if (stopping) return;
         try {
@@ -578,13 +567,13 @@ async function startDaemon() {
             running: true,
             neruPipe,
             entries: cache.size,
+            cachedWindows: Array.from(cache.keys()),
             stats,
           };
         } else if (req.cmd === "stop") {
           reply = { ok: true };
           socket.end(JSON.stringify(reply) + "\n");
           stopping = true;
-          if (rewarmTimer) clearTimeout(rewarmTimer);
           if (watchSocket) watchSocket.destroy();
           winProbe.close();
           server.close();
