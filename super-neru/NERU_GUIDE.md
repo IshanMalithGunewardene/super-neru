@@ -13,7 +13,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 2. In **NORMAL** mode:
    - Press **`a`** to show clickable **Hints** on the active window/tab. Type a label to left-click it.
    - Use **`h`/`j`/`k`/`l`** (`Shift+H/J/K/L` for fast) to move the mouse cursor; arrows also work as backup.
-   - Use **`n`** / **`p`** for slow scroll down/up (**`Shift+N`** / **`Shift+P`** for 4× faster scroll).
+   - Use **`n`** / **`p`** for gentle slow reading scroll (**`Shift+N`** / **`Shift+P`** for fast scroll).
    - Click directly at the cursor with **`f`** (left), **`s`** (right), or **`d`** (middle).
 3. Press **`i`** (or **`Escape`**) to return to **INSERT** mode (`idle`) for normal typing.
 
@@ -51,8 +51,8 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 ### Scrolling
 | Key | Action |
 |---|---|
-| `n` / `p` | Slow scroll down / up (`50 px`, repeats while held) |
-| `Shift+N` / `Shift+P` | Fast scroll down / up (`200 px` — 4× faster, repeats while held) |
+| `n` / `p` | Slow reading scroll down / up (`15 px`, repeats while held) |
+| `Shift+N` / `Shift+P` | Fast scroll down / up (`180 px` — 12× faster, repeats while held) |
 | `u` / `PageUp` | Page up |
 | `PageDown` | Page down |
 | `gg` | Jump to top of page |
