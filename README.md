@@ -48,7 +48,7 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
    - Switch programs with **`Alt+Tab`** while in Hints mode and Neru **automatically re-scans** the newly focused window.
    - Keep your left hand on **`s` / `d` / `f`** to right-, middle-, or left-click directly at the cursor.
    - Use **`h` / `j` / `k` / `l`** (`Shift+H/J/K/L` for fast) to steer the cursor — holding ramps up to **`4×`** speed (arrow keys also work as backup).
-   - Scroll pages with **`n`** (page down) and **`p`** (page up).
+   - Scroll with **`n`** / **`p`** for slow scroll (`50 px`), or **`Shift+N`** / **`Shift+P`** for 4× faster scroll (`200 px`, repeats while held).
    - Jump between monitors with **`Ctrl+H` / `Ctrl+L`** (or **`Ctrl+Left` / `Ctrl+Right`**).
 3. **Return to INSERT mode** — Press **`i`** (or **`Escape`**) in NORMAL mode to go back to normal typing (`idle`).
 
@@ -95,8 +95,8 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 #### Scrolling
 | Key | Action |
 | --- | --- |
-| `n` | **Page down** (scroll down) |
-| `p` | **Page up** (scroll up) |
+| `n` / `p` | Slow scroll down / up (`50 px`, repeats while held) |
+| `Shift+N` / `Shift+P` | Fast scroll down / up (`200 px` — 4× faster, repeats while held) |
 | `u` / `PageUp` | Page up |
 | `PageDown` | Page down |
 | `gg` / `Shift+G` | Jump to top / bottom of page |
