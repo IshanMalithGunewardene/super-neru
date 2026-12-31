@@ -1,6 +1,121 @@
-> **super-neru fork:** This fork adds a Vimium-style Windows configuration (`Ctrl+Space`/`Escape` NORMAL mode, home-row `a`/`s`/`d`/`f` hints & clicks, saturated red hint labels, seamless `Alt+Tab` hint refresh, accelerated arrow movement, and `Ctrl+Left`/`Right` monitor jumps). See **[`super-neru/README.md`](super-neru/README.md)**, **[`super-neru/NERU_GUIDE.md`](super-neru/NERU_GUIDE.md)**, and the **[`v1.0.0` release](https://github.com/IshanMalithGunewardene/super-neru/releases/tag/v1.0.0)** for the ready-to-run Windows bundle.
+# super-neru
+
+A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https://github.com/y3owk1n/neru), preconfigured for fast, effortless, one-hand keyboard navigation across every Windows application.
+
+- **Latest Release:** [`v1.0.0` (`super-neru-windows-amd64-v1.0.0.zip`)](https://github.com/IshanMalithGunewardene/super-neru/releases/tag/v1.0.0)
+- **Full Preset Docs:** [`super-neru/README.md`](super-neru/README.md) · [`super-neru/NERU_GUIDE.md`](super-neru/NERU_GUIDE.md) · [`super-neru/config.toml`](super-neru/config.toml)
 
 ---
+
+## Install (Windows 10 / 11)
+
+1. **Download the release**
+   Go to the [Releases page](https://github.com/IshanMalithGunewardene/super-neru/releases/tag/v1.0.0) and download **`super-neru-windows-amd64-v1.0.0.zip`**.
+2. **Extract the archive**
+   Extract it to a permanent folder, for example `C:\Tools\super-neru-windows-amd64`.
+3. **Copy the configuration file**
+   In PowerShell (run from inside the extracted folder):
+   ```powershell
+   New-Item -ItemType Directory -Force "$env:APPDATA\neru" | Out-Null
+   Copy-Item ".\config.toml" "$env:APPDATA\neru\config.toml" -Force
+   ```
+4. **Launch `super-neru`**
+   ```powershell
+   .\bin\neru.exe launch
+   ```
+   *(If Neru is already running, reload instead of restarting:)*
+   ```powershell
+   .\bin\neru.exe config validate
+   .\bin\neru.exe config reload
+   ```
+5. **(Optional) Check status & run diagnostics**
+   ```powershell
+   .\bin\neru.exe status
+   .\bin\neru.exe doctor
+   ```
+
+> **Note on global `Escape`:** By default, `"Escape" = "scroll"` is bound globally so pressing `Escape` in Insert mode drops straight into **NORMAL** mode (like Vimium). If you need bare `Escape` to reach dialogs, menus, editors, or fullscreen video directly, remove `"Escape" = "scroll"` from `[hotkeys]` in `%APPDATA%\neru\config.toml` and use `Ctrl+Space` instead.
+
+---
+
+## How to Use It
+
+`super-neru` turns your whole desktop into a simple **3-step Vimium loop**:
+
+1. **Enter NORMAL mode** — Press **`Ctrl+Space`** (or **`Escape`**) from any app. A dark slate **`-- NORMAL --`** badge appears.
+2. **Navigate, scroll, or click**
+   - Press **`a`** to pop up **red hint labels** on the active window/tab (`-- HINTS --`). Type a label to **left-click** it — you automatically return to **NORMAL** mode afterward.
+   - Switch programs with **`Alt+Tab`** while in Hints mode and Neru **automatically re-scans** the newly focused window.
+   - Keep your left hand on **`s` / `d` / `f`** to right-, middle-, or left-click directly at the cursor.
+   - Use **`j` / `k` / `h` / `l`** to scroll, or **Arrow keys** (`Shift+Arrow` for fast) to steer the cursor — holding ramps up to **`4×`** speed.
+   - Jump between monitors with **`Ctrl+Left`** / **`Ctrl+Right`**.
+3. **Return to INSERT mode** — Press **`i`** (or **`Escape`**) in NORMAL mode to go back to normal typing (`idle`).
+
+---
+
+## Shortcut Keys Added in `super-neru`
+
+### Global Hotkeys (from INSERT / `idle` mode)
+
+| Key | Action |
+| --- | --- |
+| `Ctrl+Space` | Enter **NORMAL** mode (`-- NORMAL --`) |
+| `Escape` | Enter **NORMAL** mode (`-- NORMAL --`) |
+| `Ctrl+Shift+Space` | Built-in default Hints mode (no auto left-click) |
+| `Ctrl+Shift+G` | Grid mode |
+| `Ctrl+Shift+C` | Recursive Grid mode |
+| `Ctrl+Shift+B` | Bisect mode |
+
+### NORMAL Mode (`-- NORMAL --`)
+
+#### Home-Row Hints & Clicks
+| Key | Action |
+| --- | --- |
+| `a` | Open **Hints** on active window (auto left-click, then return to NORMAL) |
+| `Shift+A` | Open **Hints** in repeat mode (multi-click, then return to NORMAL) |
+| `s` | **Right click** at cursor |
+| `d` | **Middle click** at cursor *(replaces `d = page_down`; use `PageDown`)* |
+| `f` | **Left click** at cursor |
+| `c` | Left click at cursor (alias) |
+| `r` | Right click at cursor (alias) |
+| `i` or `Escape` | Return to **INSERT** mode (`idle`, normal typing) |
+
+#### Cursor Movement, Multi-Monitor & Drag
+| Key | Action |
+| --- | --- |
+| `Up` / `Down` / `Left` / `Right` | Move cursor `10 px` (holding accelerates up to `4×` over `500 ms`) |
+| `Shift+Up` / `Shift+Down` / `Shift+Left` / `Shift+Right` | Fast move cursor `40 px` (holding accelerates up to `4×` over `500 ms`) |
+| `Ctrl+Left` | Move mouse pointer to **previous monitor** |
+| `Ctrl+Right` | Move mouse pointer to **next monitor** |
+| `Shift+L` / `Shift+R` / `Shift+M` | Left / right / middle click |
+| `Shift+I` / `Shift+U` | Hold left mouse button down / release (drag) |
+
+#### Scrolling
+| Key | Action |
+| --- | --- |
+| `j` / `k` / `h` / `l` | Scroll down / up / left / right |
+| `u` / `PageUp` | Page up |
+| `PageDown` | Page down |
+| `gg` / `Shift+G` | Jump to top / bottom of page |
+
+### HINTS Mode (`-- HINTS --`, saturated red text)
+
+| Key | Action |
+| --- | --- |
+| Type hint label | Left-click element (when opened via `a` or `Shift+A`) |
+| `/` | Search hints by text |
+| `Tab` / `Shift+Tab` | Cycle next / previous hint |
+| `Backspace` | Delete last typed hint character |
+| `Alt+Tab` | Switch program — automatically re-scans hints on the newly focused app |
+| `Escape` | Exit hints (returns to NORMAL when opened via `a` / `Shift+A`) |
+| `Arrow keys` | Nudge cursor `10 px` |
+| `Shift+L` / `Shift+R` / `Shift+M` | Left / right / middle click |
+| `Shift+I` / `Shift+U` | Hold left mouse button down / release (drag) |
+
+---
+
+<details>
+<summary><strong>Upstream Neru Documentation</strong> (click to expand)</summary>
 
 <div align="center">
 
@@ -193,3 +308,5 @@ MIT. See [LICENSE](LICENSE).
 Made with ❤️ by <a href="https://github.com/y3owk1n">y3owk1n</a>
 
 </div>
+
+</details>
