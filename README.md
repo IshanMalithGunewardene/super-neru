@@ -72,8 +72,8 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 #### Home-Row Hints & Clicks
 | Key | Action |
 | --- | --- |
-| `a` | First press in a program: live `axtree` repeat hints (like `Shift+A`) + auto-cache. Next press: instant cached hints (~50 ms IPC open) |
-| `Ctrl+A` | Force fresh live `axtree` repeat scan & update cache for this program |
+| `a` | First press in a program: live `axtree` hints (single-click, closes after select) + auto-cache. Next press: instant cached hints (~50 ms IPC open) |
+| `Ctrl+A` | Force fresh live `axtree` scan & update cache for this program |
 | `Shift+A` | Open **Hints** in repeat mode (multi-click, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor *(replaces `d = page_down`; use `PageDown`)* |
@@ -105,10 +105,10 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 ### HINTS Mode (`-- HINTS --`, saturated red text, clean cached `axtree`)
 
 > **Per-program snapshot cache (`super-neru-cache.js`):** Clean `axtree` (`max_depth = 30`, trimmed `clickable_roles`, zero fake hints on YouTube videos/thumbnails) with zero background polling:
-> - **1st press of `a` in a program/window:** runs live `axtree` repeat hints (same as `Shift+A`) and automatically captures the warmed snapshot for that program/window.
+> - **1st press of `a` in a program/window:** runs live single-click `axtree` hints (closes cleanly after selecting a hint) and automatically captures the warmed snapshot for that program/window.
 > - **Next press of `a` in that program/window:** opens the cached snapshot instantly (**~50 ms** IPC vs. **~1.8 s** live scan).
 > - Keeps up to **64 snapshots** keyed by `HWND + bounds + exact window/tab title` (`10 min` TTL) — switching between programs keeps each program's cache intact.
-> - Auto-invalidates on page jumps (`Shift+N/P`, `u`, `PageUp`, `PageDown`, `gg`, `Shift+G`) and screen changes. Press **`Ctrl+A`** to force a fresh live repeat scan and update the cache anytime.
+> - Auto-invalidates on page jumps (`Shift+N/P`, `u`, `PageUp`, `PageDown`, `gg`, `Shift+G`) and screen changes. Press **`Ctrl+A`** to force a fresh live scan and update the cache anytime.
 > - `Ctrl+Shift+Space` provides pixel-based `segment` hints as a fallback for apps without accessibility trees.
 
 | Key | Action |

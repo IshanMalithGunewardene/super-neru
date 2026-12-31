@@ -6,20 +6,19 @@
  *
  * Flow:
  *   - First press of `a` in a program/window (cache miss):
- *       1. Immediately opens live `axtree` repeat hints (`hints --strategy axtree --action left_click --repeat`),
- *          the same as `Shift+A`.
+ *       1. Immediately opens live single-click `axtree` hints (`hints --strategy axtree --action left_click`).
  *       2. Captures the warmed `axtree` snapshot via `query-hints` right after hints open and caches it
  *          for that program/window.
  *   - Next press of `a` in the same program/window (cache hit):
  *       Opens the cached snapshot instantly (~50ms IPC) via `hints --action left_click --targets <json>`.
- *   - Press `Ctrl+A` anytime to force a fresh live repeat scan and overwrite the cache.
- *   - Automatically returns to NORMAL (scroll) mode after exiting hints.
+ *   - Press `Ctrl+A` anytime to force a fresh live scan and overwrite the cache.
+ *   - Selecting a hint closes hints cleanly and returns to NORMAL (scroll) mode.
  *
  * Usage:
  *   node super-neru-cache.js             Start background daemon (foreground)
  *   node super-neru-cache.js start       Start background daemon detached & exit immediately
- *   node super-neru-cache.js show        Open cached hints, or live repeat + capture on miss
- *   node super-neru-cache.js refresh     Force live repeat scan + update cache
+ *   node super-neru-cache.js show        Open cached hints, or live scan + capture on miss
+ *   node super-neru-cache.js refresh     Force live scan + update cache
  *   node super-neru-cache.js invalidate  Drop cached snapshot for the active program/window
  *   node super-neru-cache.js status      Print cache stats as JSON
  *   node super-neru-cache.js stop        Stop running daemon
@@ -38,7 +37,6 @@ const CONTROL_PIPE = "\\\\.\\pipe\\super-neru-cache";
 const PROTOCOL = 2;
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes per program/window snapshot
 const MAX_CACHE_ENTRIES = 64;
-const APP_FOCUS_REFRESH_DELAY_MS = 180;
 
 // ---------------------------------------------------------------------------
 // Helpers: talk to our own control pipe (client mode)
@@ -96,7 +94,7 @@ function fallbackDirectHints() {
   try {
     execFileSync(
       NERU_EXE,
-      ["hints", "--strategy", "axtree", "--action", "left_click", "--repeat"],
+      ["hints", "--strategy", "axtree", "--action", "left_click"],
       {
         windowsHide: true,
         timeout: 8000,
@@ -405,13 +403,13 @@ async function startDaemon() {
     return false;
   }
 
-  async function openLiveRepeatAndCapture(key) {
-    // 1. First press behavior: same as Shift+A (live axtree repeat hints)
+  async function openLiveAndCapture(key) {
+    // 1. First press: live single-click axtree hints (closes after selecting a hint)
     const t0 = Date.now();
     const res = await neruCall(
       neruPipe,
       "hints",
-      ["--strategy", "axtree", "--action", "left_click", "--repeat"],
+      ["--strategy", "axtree", "--action", "left_click"],
       8000
     );
     stats.lastLiveMs = Date.now() - t0;
@@ -421,14 +419,14 @@ async function startDaemon() {
     returnToScrollAfterHints = true;
     stats.currentMode = "hints";
 
-    // 2. Capture warmed axtree snapshot in the background right away for the next `a` press
+    // 2. Capture warmed axtree snapshot right away for the next `a` press
     const targetKey = key || (await resolveKey());
     if (targetKey) {
       setTimeout(() => {
         captureSnapshotForKey(targetKey).catch(() => {});
-      }, 20);
+      }, 0);
     }
-    return { ok: true, mode: "live_repeat", ms: stats.lastLiveMs };
+    return { ok: true, mode: "live", ms: stats.lastLiveMs };
   }
 
   async function handleShow(forceRefresh = false) {
@@ -450,9 +448,9 @@ async function startDaemon() {
       }
     }
 
-    // Cache miss or forced refresh: run live Shift+A repeat hints & capture snapshot
+    // Cache miss or forced refresh: run live single-click axtree hints & capture snapshot
     stats.misses++;
-    return openLiveRepeatAndCapture(key);
+    return openLiveAndCapture(key);
   }
 
   async function handleInvalidate() {
@@ -470,7 +468,7 @@ async function startDaemon() {
       watchSocket.write(
         JSON.stringify({
           action: "watch",
-          args: ["--event", "mode_enter,mode_exit,app_focus,screen_change,quit"],
+          args: ["--event", "mode_enter,mode_exit,screen_change,quit"],
           protocol: PROTOCOL,
         }) + "\n"
       );
@@ -508,18 +506,6 @@ async function startDaemon() {
                 stats.currentMode = "scroll";
               })
               .catch(() => {});
-          }
-        } else if (msg.event === "app_focus") {
-          if (stats.currentMode === "hints" && returnToScrollAfterHints) {
-            // If user Alt+Tabs while in hints, open cached snapshot (or live repeat + capture) for the new app
-            setTimeout(async () => {
-              if (stopping || stats.currentMode !== "hints" || !returnToScrollAfterHints) return;
-              try {
-                await handleShow(false);
-              } catch {
-                // Ignore
-              }
-            }, APP_FOCUS_REFRESH_DELAY_MS);
           }
         } else if (msg.event === "screen_change") {
           cache.clear();
