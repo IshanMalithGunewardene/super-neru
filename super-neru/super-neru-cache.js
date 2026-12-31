@@ -16,7 +16,8 @@
  *   - Automatically returns to NORMAL (scroll) mode after exiting hints.
  *
  * Usage:
- *   node super-neru-cache.js             Start background daemon
+ *   node super-neru-cache.js             Start background daemon (foreground)
+ *   node super-neru-cache.js start       Start background daemon detached & exit immediately
  *   node super-neru-cache.js show        Open cached hints, or live repeat + capture on miss
  *   node super-neru-cache.js refresh     Force live repeat scan + update cache
  *   node super-neru-cache.js invalidate  Drop cached snapshot for the active program/window
@@ -107,8 +108,29 @@ function fallbackDirectHints() {
 }
 
 async function runClient(cmd) {
+  if (cmd === "start") {
+    try {
+      await sendControl("ping", 300);
+      return;
+    } catch {
+      spawnDaemonDetached();
+      return;
+    }
+  }
+  if (cmd === "show" || cmd === "refresh") {
+    // Wait briefly for daemon to acknowledge; if daemon is not running yet,
+    // spawn it detached and fall back directly to live repeat hints.
+    try {
+      await sendControl(cmd, 8000);
+      return;
+    } catch {
+      spawnDaemonDetached();
+      fallbackDirectHints();
+      return;
+    }
+  }
   try {
-    const res = await sendControl(cmd, cmd === "show" || cmd === "refresh" ? 8000 : 1500);
+    const res = await sendControl(cmd, 1500);
     if (cmd === "status") {
       console.log(JSON.stringify(res, null, 2));
     }
@@ -118,14 +140,6 @@ async function runClient(cmd) {
       console.log(JSON.stringify({ running: false }, null, 2));
       process.exitCode = 1;
       return;
-    }
-    if (cmd === "stop" || cmd === "invalidate") {
-      return;
-    }
-    // Daemon isn't running yet: launch it for next time and run live repeat hints
-    spawnDaemonDetached();
-    if (cmd === "show" || cmd === "refresh") {
-      fallbackDirectHints();
     }
   }
 }

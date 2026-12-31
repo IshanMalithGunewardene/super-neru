@@ -5,8 +5,8 @@ should_exit_after_passthrough = false
 
 # Event hooks (auto-start hint snapshot cache; re-scan hints after Alt+Tab)
 [hooks]
-on_ready = 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js"'
-on_config_reload = 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js"'
+on_ready = 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js start'
+on_config_reload = 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js start'
 on_app_focus = "action refresh_hints"
 
 # Global hotkeys (Primary = Ctrl on Windows/Linux, Cmd on macOS)
@@ -383,8 +383,8 @@ invert_scroll = false
 [scroll.hotkeys]
 "Escape" = "idle"
 "i" = "idle"
-"a" = 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" show'
-"Ctrl+A" = 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" refresh'
+"a" = 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js show'
+"Ctrl+A" = 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js refresh'
 "Shift+A" = ["hints --strategy axtree --action left_click --repeat", "action wait_for_mode_exit", "scroll"]
 "s" = "action right_click"
 "d" = "action middle_click"
@@ -401,13 +401,13 @@ invert_scroll = false
 "Ctrl+L" = "action move_monitor"
 "n" = "action scroll_down --steps 15"
 "p" = "action scroll_up --steps 15"
-"Shift+N" = ["action scroll_down --steps 180", 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" invalidate']
-"Shift+P" = ["action scroll_up --steps 180", 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" invalidate']
-"gg" = ["action go_top", 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" invalidate']
-"Shift+G" = ["action go_bottom", 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" invalidate']
-"u" = ["action page_up", 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" invalidate']
-"PageUp" = ["action page_up", 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" invalidate']
-"PageDown" = ["action page_down", 'exec node "C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js" invalidate']
+"Shift+N" = ["action scroll_down --steps 180", 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js invalidate']
+"Shift+P" = ["action scroll_up --steps 180", 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js invalidate']
+"gg" = ["action go_top", 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js invalidate']
+"Shift+G" = ["action go_bottom", 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js invalidate']
+"u" = ["action page_up", 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js invalidate']
+"PageUp" = ["action page_up", 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js invalidate']
+"PageDown" = ["action page_down", 'exec node C:\MYFILES\Projects\Utility\neru-windows-amd64\super-neru-cache.js invalidate']
 "c" = "action left_click"
 "r" = "action right_click"
 "Shift+R" = "action right_click"
