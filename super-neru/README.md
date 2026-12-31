@@ -21,7 +21,7 @@ Out of the box, Neru requires holding multi-key chords like `Ctrl+Shift+Space` t
 | **Cursor navigation (`h`/`j`/`k`/`l`)** | Arrows for cursor, `h`/`j`/`k`/`l` for scroll | `h`/`j`/`k`/`l` = `10 px`, `Shift+H/J/K/L` = `40 px`, `[held_repeat]` ramps up to `4×` over `500 ms` (arrows kept as backup) | Both hands stay on the home row — precise taps and fast sweeps without leaving `hjkl`. |
 | **Scrolling (`n` / `p`)** | `d` / `u` page scroll | `n` / `p` = gentle reading scroll (`15 px`), `Shift+N` / `Shift+P` = fast scroll (`180 px` — 12× faster, repeats while held; `PageDown`/`PageUp`/`gg`/`Shift+G` also kept) | Frees `d` for middle click while giving comfortable slow reading scroll and fast scroll. |
 | **Multi-monitor jumping** | Manual cursor travel or separate mode | `Ctrl+H` / `Ctrl+Left` and `Ctrl+L` / `Ctrl+Right` jump directly between monitors (`move_monitor`) | Effortless multi-monitor navigation without leaving Normal mode. |
-| **Fast Hints (`segment` strategy)** | `axtree` (depth `50`, ~0.8–1.4 s warm / 3.7 s cold) | `strategy = "segment"` (~0.3 s warm) + `max_depth = 20` fallback on `Ctrl+Shift+Space` | Nearly **3–5× faster warm** (and up to **12× faster cold**) with zero stale-cache misclicks. |
+| **Clean, tuned `axtree` Hints** | `max_depth = 50`, noisy `cell`/`row`/`list_item`, `auto_refresh` thrashing | `strategy = "axtree"`, `max_depth = 30`, trimmed `clickable_roles`, `auto_refresh = false` (`Ctrl+Shift+Space` = `segment` fallback) | Zero unwanted labels on videos/thumbnails while keeping fast, accurate hints and `/` text search. |
 | **Windows quick reference** | Check online docs | Bundled [`NERU_GUIDE.md`](./NERU_GUIDE.md) | Offline cheat sheet for every key, command, and tweak. |
 
 ## Quick Start (Windows)

@@ -11,7 +11,7 @@ on_app_focus = "action refresh_hints"
 [hotkeys]
 "Primary+Space" = "scroll"
 "Escape" = "scroll"
-"Primary+Shift+Space" = "hints --strategy axtree --action left_click"
+"Primary+Shift+Space" = "hints --strategy segment --action left_click"
 
 # Theme palette (hint label text set to saturated red)
 [theme.light]
@@ -29,8 +29,8 @@ on_accent_alt = "#081022"
 text = "#FF2E2E"
 
 [hints]
-strategy = "segment"
-max_depth = 20
+strategy = "axtree"
+max_depth = 30
 clickable_roles = [
     ## Semantic roles, valid on every platform. `neru roles` lists them.
     "button",
@@ -47,11 +47,6 @@ clickable_roles = [
     "slider",
     "tab",
     "menu_item",
-    "cell",
-    "row",
-    "list_item",
-    ## Native roles (ax:, atspi:, uia:), ignored on other platforms.
-    "ax:AXGenericElement",
 ]
 ignore_clickable_check = false
 visible_check_enabled = false
@@ -149,7 +144,7 @@ square_icon_slack = 5.0
 targets = "words"                           # words, phrases, controls
 
 [hints.auto_refresh]
-enabled = true                              # Scan again while hints are open when the app's UI changes
+enabled = false                             # Disabled to avoid UIA thrashing on video/animated pages (Alt+Tab still refreshes via on_app_focus)
 
 # Grid mode
 # See https://github.com/y3owk1n/neru/blob/main/docs/reference/configuration.md#grid

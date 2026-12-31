@@ -27,7 +27,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 |---|---|
 | `Ctrl+Space` | Enter **NORMAL** mode |
 | `Escape` | Enter **NORMAL** mode |
-| `Ctrl+Shift+Space` | `axtree` Hints mode (slower, supports `/` text search & auto left-click) |
+| `Ctrl+Shift+Space` | Pixel-based `segment` Hints fallback (for apps without accessibility trees) |
 | `Ctrl+Shift+G` | Grid mode |
 | `Ctrl+Shift+C` | Recursive Grid mode |
 | `Ctrl+Shift+B` | Bisect mode |
@@ -78,7 +78,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 
 ## 4. HINTS Mode (`-- HINTS --`)
 
-Hints use the fast pixel-based **`segment` strategy** (`~0.3 s` instead of `~1.5 s` for `axtree`) and display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`). Use `Ctrl+Shift+Space` when you want `axtree` hints with `/` text search.
+Hints use the clean **`axtree` strategy** (with `max_depth = 30` and trimmed `clickable_roles` so only real buttons, links, tabs, and inputs get labeled — zero garbage hints on videos or thumbnails) and display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`). Use `Ctrl+Shift+Space` for pixel-based `segment` hints on apps without accessibility support.
 
 | Key | Action |
 |---|---|
@@ -92,8 +92,8 @@ Hints use the fast pixel-based **`segment` strategy** (`~0.3 s` instead of `~1.5
 | `Shift+L` / `Shift+R` / `Shift+M` | Left / right / middle click |
 | `Shift+I` / `Shift+U` | Left mouse down / up (drag) |
 
-- **Auto-refresh:** Enabled (`[hints.auto_refresh]`), so hints automatically re-scan when the active app's UI changes while hints are open.
-- **App-switch refresh:** `[hooks] on_app_focus = "action refresh_hints"` re-scans hints whenever you `Alt+Tab` to another window while in Hints mode (does nothing when you are in INSERT/NORMAL mode).
+- **Auto-refresh:** Disabled (`[hints.auto_refresh] enabled = false`) to avoid background UIA slowdowns on video/animated pages like YouTube.
+- **App-switch refresh:** `[hooks] on_app_focus = "action refresh_hints"` still re-scans hints automatically whenever you `Alt+Tab` to another window while in Hints mode (does nothing when you are in INSERT/NORMAL mode).
 
 ---
 
