@@ -12,7 +12,8 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 1. Press **`Ctrl+Space`** (or **`Escape`**) from anywhere to enter **NORMAL** mode (`-- NORMAL --` badge).
 2. In **NORMAL** mode:
    - Press **`a`** to show clickable **Hints** on the active window/tab. Type a label to left-click it.
-   - Use **`j`/`k`/`h`/`l`** to scroll, or **Arrow keys** (`Shift+Arrow` for fast) to move the mouse cursor.
+   - Use **`h`/`j`/`k`/`l`** (`Shift+H/J/K/L` for fast) to move the mouse cursor; arrows also work as backup.
+   - Use **`n`** (page down) and **`p`** (page up) to scroll.
    - Click directly at the cursor with **`f`** (left), **`s`** (right), or **`d`** (middle).
 3. Press **`i`** (or **`Escape`**) to return to **INSERT** mode (`idle`) for normal typing.
 
@@ -50,25 +51,24 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 ### Scrolling
 | Key | Action |
 |---|---|
-| `j` | Scroll down |
-| `k` | Scroll up |
-| `h` | Scroll left |
-| `l` | Scroll right |
+| `n` | **Page down** (scroll down) |
+| `p` | **Page up** (scroll up) |
 | `u` / `PageUp` | Page up |
 | `PageDown` | Page down |
 | `gg` | Jump to top of page |
 | `Shift+G` | Jump to bottom of page |
 
-*(Note: `d` is bound to middle click, so use `PageDown` for page-down scrolling.)*
+*(Note: `d` is bound to middle click; use `n` / `p` or `PageDown` / `PageUp` for scrolling.)*
 
 ### Mouse Cursor Movement & Click/Drag
 | Key | Action |
 |---|---|
-| `Up` / `Down` / `Left` / `Right` | Move cursor `10 px` (holding accelerates up to `4×` over `500 ms`) |
-| `Shift+Up` / `Shift+Down` / `Shift+Left` / `Shift+Right` | Fast move cursor `40 px` (holding accelerates up to `4×` over `500 ms`) |
-| `Ctrl+Left` | Move mouse pointer to previous monitor |
-| `Ctrl+Right` | Move mouse pointer to next monitor |
-| `Shift+L` | Left click |
+| `h` / `j` / `k` / `l` | Move cursor left / down / up / right `10 px` (holding accelerates up to `4×` over `500 ms`) |
+| `Shift+H` / `Shift+J` / `Shift+K` / `Shift+L` | Fast move cursor `40 px` (holding accelerates up to `4×` over `500 ms`) |
+| `Ctrl+H` / `Ctrl+Left` | Move mouse pointer to previous monitor |
+| `Ctrl+L` / `Ctrl+Right` | Move mouse pointer to next monitor |
+| `Up` / `Down` / `Left` / `Right` | Backup: move cursor `10 px` (accelerates when held) |
+| `Shift+Up` / `Shift+Down` / `Shift+Left` / `Shift+Right` | Backup: fast move cursor `40 px` (accelerates when held) |
 | `Shift+R` | Right click |
 | `Shift+M` | Middle click |
 | `Shift+I` | Hold left mouse button down (start drag) |

@@ -18,8 +18,9 @@ Out of the box, Neru requires holding multi-key chords like `Ctrl+Shift+Space` t
 | **Auto return to NORMAL after hints** | Exits straight to `idle` | `a` / `Shift+A` run `wait_for_mode_exit` then return to **NORMAL** | Chain clicks, scrolls, and navigation without re-entering Normal mode every time. |
 | **Saturated red hint labels** | Theme-muted default text | `#E60000` (light) / `#FF2E2E` (dark), matched chars `#B30000`, distinct `-- NORMAL --` & `-- HINTS --` badges | Hints pop immediately against busy web pages, IDEs, and dark UIs. |
 | **Seamless `Alt+Tab` hint refresh** | `Alt+Tab` could be swallowed or leave stale hints | `passthrough_unbounded_keys = true`, `should_exit_after_passthrough = false`, `on_app_focus = "action refresh_hints"`, `[hints.auto_refresh]` enabled | Switch windows with `Alt+Tab` while in Hints mode and hints automatically re-scan the newly focused app. |
-| **Accelerated arrow cursor** | Fixed `10 px` step, no acceleration | Arrows = `10 px`, `Shift+Arrow` = `40 px`, `[held_repeat]` ramps up to `4×` over `500 ms` | Precise pixel nudges on tap, fast sweeps across the screen on hold. |
-| **Multi-monitor jumping** | Manual cursor travel or separate mode | `Ctrl+Left` / `Ctrl+Right` jump directly between monitors (`move_monitor`) | Effortless multi-monitor navigation without leaving Normal mode. |
+| **Cursor navigation (`h`/`j`/`k`/`l`)** | Arrows for cursor, `h`/`j`/`k`/`l` for scroll | `h`/`j`/`k`/`l` = `10 px`, `Shift+H/J/K/L` = `40 px`, `[held_repeat]` ramps up to `4×` over `500 ms` (arrows kept as backup) | Both hands stay on the home row — precise taps and fast sweeps without leaving `hjkl`. |
+| **Page scrolling (`n` / `p`)** | `d` / `u` page scroll | `n` = page down, `p` = page up (`PageDown`/`PageUp`/`gg`/`Shift+G` also kept) | Frees `d` for middle click while keeping effortless one-key page scrolling. |
+| **Multi-monitor jumping** | Manual cursor travel or separate mode | `Ctrl+H` / `Ctrl+Left` and `Ctrl+L` / `Ctrl+Right` jump directly between monitors (`move_monitor`) | Effortless multi-monitor navigation without leaving Normal mode. |
 | **Windows quick reference** | Check online docs | Bundled [`NERU_GUIDE.md`](./NERU_GUIDE.md) | Offline cheat sheet for every key, command, and tweak. |
 
 ## Quick Start (Windows)

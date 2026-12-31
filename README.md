@@ -47,8 +47,9 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
    - Press **`a`** to pop up **red hint labels** on the active window/tab (`-- HINTS --`). Type a label to **left-click** it — you automatically return to **NORMAL** mode afterward.
    - Switch programs with **`Alt+Tab`** while in Hints mode and Neru **automatically re-scans** the newly focused window.
    - Keep your left hand on **`s` / `d` / `f`** to right-, middle-, or left-click directly at the cursor.
-   - Use **`j` / `k` / `h` / `l`** to scroll, or **Arrow keys** (`Shift+Arrow` for fast) to steer the cursor — holding ramps up to **`4×`** speed.
-   - Jump between monitors with **`Ctrl+Left`** / **`Ctrl+Right`**.
+   - Use **`h` / `j` / `k` / `l`** (`Shift+H/J/K/L` for fast) to steer the cursor — holding ramps up to **`4×`** speed (arrow keys also work as backup).
+   - Scroll pages with **`n`** (page down) and **`p`** (page up).
+   - Jump between monitors with **`Ctrl+H` / `Ctrl+L`** (or **`Ctrl+Left` / `Ctrl+Right`**).
 3. **Return to INSERT mode** — Press **`i`** (or **`Escape`**) in NORMAL mode to go back to normal typing (`idle`).
 
 ---
@@ -83,17 +84,19 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 #### Cursor Movement, Multi-Monitor & Drag
 | Key | Action |
 | --- | --- |
-| `Up` / `Down` / `Left` / `Right` | Move cursor `10 px` (holding accelerates up to `4×` over `500 ms`) |
-| `Shift+Up` / `Shift+Down` / `Shift+Left` / `Shift+Right` | Fast move cursor `40 px` (holding accelerates up to `4×` over `500 ms`) |
-| `Ctrl+Left` | Move mouse pointer to **previous monitor** |
-| `Ctrl+Right` | Move mouse pointer to **next monitor** |
-| `Shift+L` / `Shift+R` / `Shift+M` | Left / right / middle click |
+| `h` / `j` / `k` / `l` | Move cursor left / down / up / right `10 px` (holding accelerates up to `4×` over `500 ms`) |
+| `Shift+H` / `Shift+J` / `Shift+K` / `Shift+L` | Fast move cursor `40 px` (holding accelerates up to `4×` over `500 ms`) |
+| `Ctrl+H` / `Ctrl+Left` | Move mouse pointer to **previous monitor** |
+| `Ctrl+L` / `Ctrl+Right` | Move mouse pointer to **next monitor** |
+| `Arrow keys` / `Shift+Arrow` | Backup cursor movement (`10 px` / `40 px`, accelerates when held) |
+| `Shift+R` / `Shift+M` | Right / middle click |
 | `Shift+I` / `Shift+U` | Hold left mouse button down / release (drag) |
 
 #### Scrolling
 | Key | Action |
 | --- | --- |
-| `j` / `k` / `h` / `l` | Scroll down / up / left / right |
+| `n` | **Page down** (scroll down) |
+| `p` | **Page up** (scroll up) |
 | `u` / `PageUp` | Page up |
 | `PageDown` | Page down |
 | `gg` / `Shift+G` | Jump to top / bottom of page |
