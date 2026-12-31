@@ -62,7 +62,7 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | --- | --- |
 | `Ctrl+Space` | Enter **NORMAL** mode (`-- NORMAL --`) |
 | `Escape` | Enter **NORMAL** mode (`-- NORMAL --`) |
-| `Ctrl+Shift+Space` | Built-in default Hints mode (no auto left-click) |
+| `Ctrl+Shift+Space` | `axtree` Hints mode (slower, supports `/` text search & auto left-click) |
 | `Ctrl+Shift+G` | Grid mode |
 | `Ctrl+Shift+C` | Recursive Grid mode |
 | `Ctrl+Shift+B` | Bisect mode |
@@ -101,7 +101,9 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | `PageDown` | Page down |
 | `gg` / `Shift+G` | Jump to top / bottom of page |
 
-### HINTS Mode (`-- HINTS --`, saturated red text)
+### HINTS Mode (`-- HINTS --`, saturated red text, fast `segment` strategy ~0.3 s)
+
+> **Performance:** Default Hints (`a` / `Shift+A`) use `strategy = "segment"` (measured **~292–315 ms** warm vs. **~786–1,424 ms** warm / **3.7 s** cold for `axtree`). `max_depth` is also lowered from `50` to `20` so `axtree` (`Ctrl+Shift+Space`) stays snappier too.
 
 | Key | Action |
 | --- | --- |

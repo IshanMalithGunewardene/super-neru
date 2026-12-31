@@ -11,6 +11,7 @@ on_app_focus = "action refresh_hints"
 [hotkeys]
 "Primary+Space" = "scroll"
 "Escape" = "scroll"
+"Primary+Shift+Space" = "hints --strategy axtree --action left_click"
 
 # Theme palette (hint label text set to saturated red)
 [theme.light]
@@ -28,6 +29,8 @@ on_accent_alt = "#081022"
 text = "#FF2E2E"
 
 [hints]
+strategy = "segment"
+max_depth = 20
 clickable_roles = [
     ## Semantic roles, valid on every platform. `neru roles` lists them.
     "button",

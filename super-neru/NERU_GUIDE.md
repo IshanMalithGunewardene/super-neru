@@ -27,7 +27,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 |---|---|
 | `Ctrl+Space` | Enter **NORMAL** mode |
 | `Escape` | Enter **NORMAL** mode |
-| `Ctrl+Shift+Space` | Built-in default Hints mode (no auto left-click) |
+| `Ctrl+Shift+Space` | `axtree` Hints mode (slower, supports `/` text search & auto left-click) |
 | `Ctrl+Shift+G` | Grid mode |
 | `Ctrl+Shift+C` | Recursive Grid mode |
 | `Ctrl+Shift+B` | Bisect mode |
@@ -78,7 +78,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 
 ## 4. HINTS Mode (`-- HINTS --`)
 
-Hints display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`).
+Hints use the fast pixel-based **`segment` strategy** (`~0.3 s` instead of `~1.5 s` for `axtree`) and display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`). Use `Ctrl+Shift+Space` when you want `axtree` hints with `/` text search.
 
 | Key | Action |
 |---|---|
