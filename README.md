@@ -1,3 +1,7 @@
+> **super-neru fork:** This fork adds a Vimium-style Windows configuration (`Ctrl+Space`/`Escape` NORMAL mode, home-row `a`/`s`/`d`/`f` hints & clicks, saturated red hint labels, seamless `Alt+Tab` hint refresh, accelerated arrow movement, and `Ctrl+Left`/`Right` monitor jumps). See **[`super-neru/README.md`](super-neru/README.md)**, **[`super-neru/NERU_GUIDE.md`](super-neru/NERU_GUIDE.md)**, and the **[`v1.0.0` release](https://github.com/IshanMalithGunewardene/super-neru/releases/tag/v1.0.0)** for the ready-to-run Windows bundle.
+
+---
+
 <div align="center">
 
 <img src="assets/neru-appicon.png" alt="Neru" width="80" />

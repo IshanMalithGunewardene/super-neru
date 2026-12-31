@@ -1,0 +1,50 @@
+# super-neru
+
+A **Vimium-style Windows configuration and ready-to-run release bundle** built on top of [y3owk1n/neru](https://github.com/y3owk1n/neru), tuned to feel natural, fast, and effortless across every Windows app — not just browsers.
+
+## Why `super-neru`?
+
+Out of the box, Neru requires holding multi-key chords like `Ctrl+Shift+Space` to enter Hints mode, doesn't keep Hints open across `Alt+Tab`, uses lower-contrast hint colors, and starts with held-key acceleration turned off.
+
+`super-neru` reshapes it into a single, intuitive **Normal → Hints / Click → Insert** loop modeled after the Vimium Chrome extension, so your left hand stays comfortably on the home row (`a` `s` `d` `f`) and your right hand steers scrolling and pointer movement effortlessly.
+
+## What Changed (and Why It Feels Better)
+
+| Change | Before (default Neru) | Now (`super-neru`) | Why it helps |
+| --- | --- | --- | --- |
+| **Entry to NORMAL mode** | `Ctrl+Shift+S` for scroll, `Ctrl+Shift+Space` for hints | `Ctrl+Space` or `Escape` enters **NORMAL** mode (`-- NORMAL --`) | Feels immediately like Vimium — one quick tap enters navigation mode anywhere. |
+| **Exit to INSERT mode** | `Escape` only | `i` or `Escape` returns to **INSERT** (`idle`) | Muscle memory matches Vim; typing resumes immediately. |
+| **One-hand home-row actions** | No single-key hints/click cluster in scroll mode | `a` = Hints (auto left-click), `Shift+A` = repeat Hints, `s` = Right click, `d` = Middle click, `f` = Left click (`c`/`r` also kept as aliases) | Keep your left hand resting on `a s d f` without reaching for `Shift+L/R/M`. |
+| **Auto return to NORMAL after hints** | Exits straight to `idle` | `a` / `Shift+A` run `wait_for_mode_exit` then return to **NORMAL** | Chain clicks, scrolls, and navigation without re-entering Normal mode every time. |
+| **Saturated red hint labels** | Theme-muted default text | `#E60000` (light) / `#FF2E2E` (dark), matched chars `#B30000`, distinct `-- NORMAL --` & `-- HINTS --` badges | Hints pop immediately against busy web pages, IDEs, and dark UIs. |
+| **Seamless `Alt+Tab` hint refresh** | `Alt+Tab` could be swallowed or leave stale hints | `passthrough_unbounded_keys = true`, `should_exit_after_passthrough = false`, `on_app_focus = "action refresh_hints"`, `[hints.auto_refresh]` enabled | Switch windows with `Alt+Tab` while in Hints mode and hints automatically re-scan the newly focused app. |
+| **Accelerated arrow cursor** | Fixed `10 px` step, no acceleration | Arrows = `10 px`, `Shift+Arrow` = `40 px`, `[held_repeat]` ramps up to `4×` over `500 ms` | Precise pixel nudges on tap, fast sweeps across the screen on hold. |
+| **Multi-monitor jumping** | Manual cursor travel or separate mode | `Ctrl+Left` / `Ctrl+Right` jump directly between monitors (`move_monitor`) | Effortless multi-monitor navigation without leaving Normal mode. |
+| **Windows quick reference** | Check online docs | Bundled [`NERU_GUIDE.md`](./NERU_GUIDE.md) | Offline cheat sheet for every key, command, and tweak. |
+
+## Quick Start (Windows)
+
+1. Download **`super-neru-windows-amd64-v1.0.0.zip`** from the [Releases](https://github.com/IshanMalithGunewardene/super-neru/releases) page and extract it.
+2. Copy `config.toml` to:
+   ```powershell
+   %APPDATA%\neru\config.toml
+   ```
+   *(If Neru is already running, reload without restarting:)*
+   ```powershell
+   .\bin\neru.exe config validate
+   .\bin\neru.exe config reload
+   ```
+3. Launch Neru:
+   ```powershell
+   .\bin\neru.exe launch
+   ```
+4. Read [`NERU_GUIDE.md`](./NERU_GUIDE.md) for the complete keymap and tips.
+
+> **Note on global `Escape`:** In `config.toml`, `"Escape" = "scroll"` is bound globally so pressing `Escape` in Insert mode drops straight into NORMAL mode (just like Vimium). If you need bare `Escape` to reach dialogs, menus, or editors directly, remove `"Escape" = "scroll"` from `[hotkeys]` and use `Ctrl+Space` instead.
+
+## Base Build & Credits
+
+- Built as a configuration-first fork of [y3owk1n/neru](https://github.com/y3owk1n/neru) — all credit for Neru itself belongs to its author and contributors.
+- Packaged binary version: `nightly-20261231003940-e4aaa90` (Windows `amd64`, MIT license inherited from upstream).
+- Full key reference: [`NERU_GUIDE.md`](./NERU_GUIDE.md).
+- Config file: [`config.toml`](./config.toml).
