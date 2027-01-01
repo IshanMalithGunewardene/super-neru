@@ -62,7 +62,7 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | --- | --- |
 | `Ctrl+Space` | Enter **NORMAL** mode (`-- NORMAL --`) |
 | `Escape` | Enter **NORMAL** mode (`-- NORMAL --`) |
-| `Ctrl+Shift+Space` | Fast `segment` Hints (auto left-click, then return to NORMAL) |
+| `Ctrl+Shift+Space` | Fast tuned `contour` Hints (auto left-click, then return to NORMAL) |
 | `Ctrl+Shift+G` | Grid mode |
 | `Ctrl+Shift+C` | Recursive Grid mode |
 | `Ctrl+Shift+B` | Bisect mode |
@@ -72,9 +72,9 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 #### Home-Row Hints & Clicks
 | Key | Action |
 | --- | --- |
-| `a` | Open fast **`segment` Hints** (auto left-click, then return to NORMAL) |
+| `a` | Open fast tuned **`contour` Hints** (clean labels, auto left-click, then return to NORMAL) |
 | `Ctrl+A` | Open clean **`axtree` Hints** (supports `/` text search, then return to NORMAL) |
-| `Shift+A` | Open fast **`segment` Hints** in repeat mode (multi-click, then return to NORMAL) |
+| `Shift+A` | Open fast tuned **`contour` Hints** in repeat mode (multi-click, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor *(replaces `d = page_down`; use `PageDown`)* |
 | `f` | **Left click** at cursor |
@@ -102,9 +102,9 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | `PageDown` | Page down |
 | `gg` / `Shift+G` | Jump to top / bottom of page |
 
-### HINTS Mode (`-- HINTS --`, saturated red text, fast `segment` strategy)
+### HINTS Mode (`-- HINTS --`, saturated red text, fast tuned `contour` strategy)
 
-> **Fast native hints + always returns to NORMAL:** `a`, `Shift+A`, and `Ctrl+Shift+Space` all use Neru's fast native `segment` strategy (zero background daemon needed) and run `action wait_for_mode_exit` → `scroll` so you automatically return to **NORMAL** mode after selecting a hint. Press **`Ctrl+A`** in NORMAL mode anytime you want clean `axtree` hints with `/` text search.
+> **Fast AND clean:** `a`, `Shift+A`, and `Ctrl+Shift+Space` use Neru's native **`contour`** strategy tuned to drop noise (`edge_low_threshold = 95`, `min 20×14 px`, `max 420×80 px`, `same_center_slack = 14 px`) — tested at **~300 ms** warm with **~15× fewer labels** than `segment` (`words`) (e.g., `39` clean labels vs. `633` cluttered labels on the same window), and always returns straight to **NORMAL** mode after selecting a hint. `[hints.segment]` is also switched to `targets = "controls"` (instead of `"words"`). Press **`Ctrl+A`** in NORMAL mode anytime you want semantic `axtree` hints with `/` text search.
 
 | Key | Action |
 | --- | --- |

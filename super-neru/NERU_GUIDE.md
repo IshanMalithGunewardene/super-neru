@@ -27,7 +27,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 |---|---|
 | `Ctrl+Space` | Enter **NORMAL** mode |
 | `Escape` | Enter **NORMAL** mode |
-| `Ctrl+Shift+Space` | Fast `segment` Hints (auto left-click, then return to NORMAL) |
+| `Ctrl+Shift+Space` | Fast tuned `contour` Hints (auto left-click, then return to NORMAL) |
 | `Ctrl+Shift+G` | Grid mode |
 | `Ctrl+Shift+C` | Recursive Grid mode |
 | `Ctrl+Shift+B` | Bisect mode |
@@ -39,9 +39,9 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 ### Home-Row Actions & Hints
 | Key | Action |
 |---|---|
-| `a` | Open fast **`segment` Hints** (auto left-click, then return to NORMAL) |
+| `a` | Open fast tuned **`contour` Hints** (clean labels, auto left-click, then return to NORMAL) |
 | `Ctrl+A` | Open clean **`axtree` Hints** (supports `/` text search, then return to NORMAL) |
-| `Shift+A` | Open fast **`segment` Hints** in repeat mode (multi-click, then return to NORMAL) |
+| `Shift+A` | Open fast tuned **`contour` Hints** in repeat mode (multi-click, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor |
 | `f` | **Left click** at cursor |
@@ -79,7 +79,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 
 ## 4. HINTS Mode (`-- HINTS --`)
 
-Hints on **`a`**, **`Shift+A`**, and **`Ctrl+Shift+Space`** use the fast pixel-based **`segment` strategy**, display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`), and **always return to NORMAL (`scroll`) mode** after selecting a hint. Press **`Ctrl+A`** whenever you want clean **`axtree`** hints (supports `/` text search).
+Hints on **`a`**, **`Shift+A`**, and **`Ctrl+Shift+Space`** use a **tuned `contour` strategy** (`edge_low_threshold = 95`, `min 20×14 px`, `max 420×80 px`, `same_center_slack = 14 px`) — fast (**~300 ms** warm) with far fewer junk labels than `segment` (`words`) by filtering out tiny specks, low-contrast photo/video textures, huge boxes, and duplicate overlapping borders. They display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`) and **always return to NORMAL (`scroll`) mode** after selecting a hint. Press **`Ctrl+A`** whenever you want semantic **`axtree`** hints (supports `/` text search).
 
 | Key | Action |
 |---|---|

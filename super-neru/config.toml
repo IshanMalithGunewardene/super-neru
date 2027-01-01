@@ -11,7 +11,7 @@ on_app_focus = "action refresh_hints"
 [hotkeys]
 "Primary+Space" = "scroll"
 "Escape" = "scroll"
-"Primary+Shift+Space" = ["hints --strategy segment --action left_click", "action wait_for_mode_exit", "scroll"]
+"Primary+Shift+Space" = ["hints --strategy contour --action left_click", "action wait_for_mode_exit", "scroll"]
 
 # Theme palette (hint label text set to saturated red)
 [theme.light]
@@ -128,20 +128,20 @@ generic_clickable_min_confidence = 0.5
 
 [hints.contour]
 request_timeout_ms = 2000
-edge_low_threshold = 70                     # 0-255 luma
-edge_high_threshold = 220                   # 0-255 luma
-min_target_width = 7.0                      # logical px
-min_target_height = 3.0                     # logical px
-max_target_width = 650.0                    # logical px
-max_target_height = 160.0                   # logical px
+edge_low_threshold = 95                     # 0-255 luma (ignores low-contrast photo/video texture)
+edge_high_threshold = 225                   # 0-255 luma
+min_target_width = 20.0                     # logical px (drops tiny noise specks)
+min_target_height = 14.0                    # logical px (drops thin/tiny artifacts)
+max_target_width = 420.0                    # logical px (drops huge containers)
+max_target_height = 80.0                    # logical px (drops video frames/cards)
 flat_line_height = 6.0
 container_height = 50.0
-same_center_slack = 8.0                     # px
+same_center_slack = 14.0                    # px (merges overlapping duplicate borders into 1 label)
 square_icon_size = 40.0
 square_icon_slack = 5.0
 
 [hints.segment]
-targets = "words"                           # words, phrases, controls
+targets = "controls"                        # words, phrases, controls (cleaner & faster than words)
 
 [hints.auto_refresh]
 enabled = false                             # Disabled to avoid UIA thrashing on video/animated pages (Alt+Tab still refreshes via on_app_focus)
@@ -381,9 +381,9 @@ invert_scroll = false
 [scroll.hotkeys]
 "Escape" = "idle"
 "i" = "idle"
-"a" = ["hints --strategy segment --action left_click", "action wait_for_mode_exit", "scroll"]
+"a" = ["hints --strategy contour --action left_click", "action wait_for_mode_exit", "scroll"]
 "Ctrl+A" = ["hints --strategy axtree --action left_click", "action wait_for_mode_exit", "scroll"]
-"Shift+A" = ["hints --strategy segment --action left_click --repeat", "action wait_for_mode_exit", "scroll"]
+"Shift+A" = ["hints --strategy contour --action left_click --repeat", "action wait_for_mode_exit", "scroll"]
 "s" = "action right_click"
 "d" = "action middle_click"
 "f" = "action left_click"
