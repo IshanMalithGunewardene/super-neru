@@ -62,7 +62,7 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | --- | --- |
 | `Ctrl+Space` | Enter **NORMAL** mode (`-- NORMAL --`) |
 | `Escape` | Enter **NORMAL** mode (`-- NORMAL --`) |
-| `Ctrl+Shift+Space` | Pixel-based `segment` Hints fallback (for apps without accessibility trees) |
+| `Ctrl+Shift+Space` | Fast `segment` Hints (auto left-click, then return to NORMAL) |
 | `Ctrl+Shift+G` | Grid mode |
 | `Ctrl+Shift+C` | Recursive Grid mode |
 | `Ctrl+Shift+B` | Bisect mode |
@@ -72,9 +72,9 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 #### Home-Row Hints & Clicks
 | Key | Action |
 | --- | --- |
-| `a` | First press in a program: live `axtree` hints (single-click, closes after select) + auto-cache. Next press: instant cached hints (~50 ms IPC open) |
-| `Ctrl+A` | Force fresh live `axtree` scan & update cache for this program |
-| `Shift+A` | Open **Hints** in repeat mode (multi-click, then return to NORMAL) |
+| `a` | Open fast **`segment` Hints** (auto left-click, then return to NORMAL) |
+| `Ctrl+A` | Open clean **`axtree` Hints** (supports `/` text search, then return to NORMAL) |
+| `Shift+A` | Open fast **`segment` Hints** in repeat mode (multi-click, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor *(replaces `d = page_down`; use `PageDown`)* |
 | `f` | **Left click** at cursor |
@@ -102,14 +102,9 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | `PageDown` | Page down |
 | `gg` / `Shift+G` | Jump to top / bottom of page |
 
-### HINTS Mode (`-- HINTS --`, saturated red text, clean cached `axtree`)
+### HINTS Mode (`-- HINTS --`, saturated red text, fast `segment` strategy)
 
-> **Per-program snapshot cache (`super-neru-cache.js`):** Clean `axtree` (`max_depth = 30`, trimmed `clickable_roles`, zero fake hints on YouTube videos/thumbnails) with zero background polling:
-> - **1st press of `a` in a program/window:** runs live single-click `axtree` hints (closes cleanly after selecting a hint) and automatically captures the warmed snapshot for that program/window.
-> - **Next press of `a` in that program/window:** opens the cached snapshot instantly (**~50 ms** IPC vs. **~1.8 s** live scan).
-> - Keeps up to **64 snapshots** keyed by `HWND + bounds + exact window/tab title` (`10 min` TTL) — switching between programs keeps each program's cache intact.
-> - Auto-invalidates on page jumps (`Shift+N/P`, `u`, `PageUp`, `PageDown`, `gg`, `Shift+G`) and screen changes. Press **`Ctrl+A`** to force a fresh live scan and update the cache anytime.
-> - `Ctrl+Shift+Space` provides pixel-based `segment` hints as a fallback for apps without accessibility trees.
+> **Fast native hints + always returns to NORMAL:** `a`, `Shift+A`, and `Ctrl+Shift+Space` all use Neru's fast native `segment` strategy (zero background daemon needed) and run `action wait_for_mode_exit` → `scroll` so you automatically return to **NORMAL** mode after selecting a hint. Press **`Ctrl+A`** in NORMAL mode anytime you want clean `axtree` hints with `/` text search.
 
 | Key | Action |
 | --- | --- |

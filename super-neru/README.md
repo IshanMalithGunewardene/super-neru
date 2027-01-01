@@ -21,7 +21,7 @@ Out of the box, Neru requires holding multi-key chords like `Ctrl+Shift+Space` t
 | **Cursor navigation (`h`/`j`/`k`/`l`)** | Arrows for cursor, `h`/`j`/`k`/`l` for scroll | `h`/`j`/`k`/`l` = `10 px`, `Shift+H/J/K/L` = `40 px`, `[held_repeat]` ramps up to `4×` over `500 ms` (arrows kept as backup) | Both hands stay on the home row — precise taps and fast sweeps without leaving `hjkl`. |
 | **Scrolling (`n` / `p`)** | `d` / `u` page scroll | `n` / `p` = gentle reading scroll (`15 px`), `Shift+N` / `Shift+P` = fast scroll (`180 px` — 12× faster, repeats while held; `PageDown`/`PageUp`/`gg`/`Shift+G` also kept) | Frees `d` for middle click while giving comfortable slow reading scroll and fast scroll. |
 | **Multi-monitor jumping** | Manual cursor travel or separate mode | `Ctrl+H` / `Ctrl+Left` and `Ctrl+L` / `Ctrl+Right` jump directly between monitors (`move_monitor`) | Effortless multi-monitor navigation without leaving Normal mode. |
-| **Per-program `axtree` cache (`super-neru-cache.js`)** | `axtree` (~1.5–2 s every press) | 1st `a` in a program runs live single-click `axtree` & captures snapshot; next `a` opens cached hints in **~50 ms** IPC (closes after select; `Ctrl+A` refreshes) | Clean, zero-noise labels with instant repeat opens for each program/window. |
+| **Fast `segment` Hints on `a`** | `axtree` (~1.5–2 s per press) | `a`, `Shift+A`, and `Ctrl+Shift+Space` use fast native `segment` + return to NORMAL (`Ctrl+A` = clean `axtree` with `/` search) | Much faster native hint popups with zero daemon overhead, always returning straight to NORMAL mode. |
 | **Windows quick reference** | Check online docs | Bundled [`NERU_GUIDE.md`](./NERU_GUIDE.md) | Offline cheat sheet for every key, command, and tweak. |
 
 ## Quick Start (Windows)

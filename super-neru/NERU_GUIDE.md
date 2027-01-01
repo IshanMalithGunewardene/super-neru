@@ -27,7 +27,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 |---|---|
 | `Ctrl+Space` | Enter **NORMAL** mode |
 | `Escape` | Enter **NORMAL** mode |
-| `Ctrl+Shift+Space` | Pixel-based `segment` Hints fallback (for apps without accessibility trees) |
+| `Ctrl+Shift+Space` | Fast `segment` Hints (auto left-click, then return to NORMAL) |
 | `Ctrl+Shift+G` | Grid mode |
 | `Ctrl+Shift+C` | Recursive Grid mode |
 | `Ctrl+Shift+B` | Bisect mode |
@@ -39,9 +39,9 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 ### Home-Row Actions & Hints
 | Key | Action |
 |---|---|
-| `a` | First press in a program: live `axtree` hints (single-click, closes after select) + auto-cache. Next press: instant cached hints (~50 ms IPC open) |
-| `Ctrl+A` | Force fresh live `axtree` scan & update cache for this program |
-| `Shift+A` | Open **Hints** in repeat mode (click multiple elements, then return to NORMAL) |
+| `a` | Open fast **`segment` Hints** (auto left-click, then return to NORMAL) |
+| `Ctrl+A` | Open clean **`axtree` Hints** (supports `/` text search, then return to NORMAL) |
+| `Shift+A` | Open fast **`segment` Hints** in repeat mode (multi-click, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor |
 | `f` | **Left click** at cursor |
@@ -79,9 +79,7 @@ Quick reference for your custom Vimium-style **Neru** setup on Windows.
 
 ## 4. HINTS Mode (`-- HINTS --`)
 
-Hints use the clean **`axtree` strategy** (with `max_depth = 30` and trimmed `clickable_roles` so only real buttons, links, tabs, and inputs get labeled — zero garbage hints on videos or thumbnails) and display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`). Use `Ctrl+Shift+Space` for pixel-based `segment` hints on apps without accessibility support.
-
-- **Per-program snapshot cache (`super-neru-cache.js`):** Zero background polling or pre-warming. The **first** time you press **`a`** in a program/window, it runs live single-click `axtree` hints (closes cleanly right after selecting a hint) and captures the warmed snapshot right after hints open. Every **subsequent** press of **`a`** in that program/window opens those cached hints in **~50 ms** IPC time (vs. **~1.8 s** cold). Holds up to 64 snapshots keyed by `HWND + bounds + exact window/tab title` (10 min TTL). Press **`Ctrl+A`** anytime to force a fresh live scan and update the cache.
+Hints on **`a`**, **`Shift+A`**, and **`Ctrl+Shift+Space`** use the fast pixel-based **`segment` strategy**, display in **saturated red** text (`#E60000` light / `#FF2E2E` dark, matched characters `#B30000`), and **always return to NORMAL (`scroll`) mode** after selecting a hint. Press **`Ctrl+A`** whenever you want clean **`axtree`** hints (supports `/` text search).
 
 | Key | Action |
 |---|---|
