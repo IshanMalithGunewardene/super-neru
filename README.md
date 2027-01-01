@@ -73,8 +73,8 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 | Key | Action |
 | --- | --- |
 | `a` | Open fast tuned **`contour` Hints** (clean labels, auto left-click, then return to NORMAL) |
-| `Ctrl+A` | Open clean **`axtree` Hints** (supports `/` text search, then return to NORMAL) |
-| `Shift+A` | Open fast tuned **`contour` Hints** in repeat mode (multi-click, then return to NORMAL) |
+| `Shift+A` | Open semantic **`axtree` Hints** (catches plain text links & elements `a` misses, supports `/` search, then return to NORMAL) |
+| `Ctrl+A` | Open **`segment` (`controls`) Hints** (fallback for custom-drawn/canvas UI, then return to NORMAL) |
 | `s` | **Right click** at cursor |
 | `d` | **Middle click** at cursor *(replaces `d = page_down`; use `PageDown`)* |
 | `f` | **Left click** at cursor |
@@ -104,7 +104,7 @@ A **Vimium-style Windows fork and ready-to-run bundle** of [y3owk1n/neru](https:
 
 ### HINTS Mode (`-- HINTS --`, saturated red text, fast tuned `contour` strategy)
 
-> **Fast AND clean:** `a`, `Shift+A`, and `Ctrl+Shift+Space` use Neru's native **`contour`** strategy tuned to drop noise (`edge_low_threshold = 95`, `min 20×14 px`, `max 420×80 px`, `same_center_slack = 14 px`) — tested at **~300 ms** warm with **~15× fewer labels** than `segment` (`words`) (e.g., `39` clean labels vs. `633` cluttered labels on the same window), and always returns straight to **NORMAL** mode after selecting a hint. `[hints.segment]` is also switched to `targets = "controls"` (instead of `"words"`). Press **`Ctrl+A`** in NORMAL mode anytime you want semantic `axtree` hints with `/` text search.
+> **Fast AND complete:** `a` and `Ctrl+Shift+Space` use Neru's native **`contour`** strategy tuned to drop noise (`edge_low_threshold = 95`, `min 20×14 px`, `max 420×80 px`, `same_center_slack = 14 px`) — tested at **~300 ms** warm with **~15× fewer labels** than `segment` (`words`). Whenever `a` misses a plain text link or unbordered control, press **`Shift+A`** for semantic **`axtree`** hints (with `/` text search) — or **`Ctrl+A`** for `segment` (`controls`). All three close cleanly after clicking and return straight to **NORMAL** mode.
 
 | Key | Action |
 | --- | --- |
